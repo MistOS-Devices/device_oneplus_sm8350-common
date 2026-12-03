@@ -56,6 +56,7 @@ public final class Startup extends BroadcastReceiver {
         if (intent == null) {
             return;
         }
+        org.lineageos.device.DeviceSettings.Utils.syncAudioShareTile(context);
         final String action = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             // The dock needs an unlocked user; hardware settings were restored by

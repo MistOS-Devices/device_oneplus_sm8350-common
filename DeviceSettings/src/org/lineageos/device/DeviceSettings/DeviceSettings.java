@@ -153,6 +153,8 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
         if (audioShare != null && !Utils.isA2dpSharingSupported(app)) {
             audioShare.getParent().removePreference(audioShare);
         }
+        // Keep the QS tile consistent with what the Bluetooth app supports.
+        Utils.syncAudioShareTile(app);
 
         Preference.OnPreferenceChangeListener videoListener = (pref, value) -> {
             // The new value is stored after this returns.

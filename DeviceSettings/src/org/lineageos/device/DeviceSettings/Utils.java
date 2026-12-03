@@ -16,12 +16,15 @@
 
 package org.lineageos.device.DeviceSettings;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.util.Log;
 
 import com.oplus.bluetooth.OplusA2dpSharingManager;
+
+import org.lineageos.device.DeviceSettings.audioshare.AudioShareTileService;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,6 +39,26 @@ public final class Utils {
     private static final String TAG = "DeviceSettingsUtils";
 
     private Utils() {}
+
+    /**
+     * Enables or disables the Audio sharing QS tile to match whether the Bluetooth
+     * app provides the Oplus A2DP sharing service. A disabled tile cannot be added
+     * (and is dropped from the panel on the next SystemUI reload/reboot).
+     */
+    public static void syncAudioShareTile(Context context) {
+        ComponentName tile = new ComponentName(context, AudioShareTileService.class);
+        boolean supported = isA2dpSharingSupported(context);
+        int state = supported
+                ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        try {
+            context.getPackageManager().setComponentEnabledSetting(
+                    tile, state, PackageManager.DONT_KILL_APP);
+            Log.i(TAG, "Audio sharing tile " + (supported ? "enabled" : "disabled"));
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to update Audio sharing tile state", e);
+        }
+    }
 
     /**
      * True when the Bluetooth app implements the Oplus dual-A2DP sharing service.
