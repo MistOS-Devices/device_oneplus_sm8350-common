@@ -148,7 +148,8 @@ PRODUCT_COPY_FILES += \
 
 # DRM
 PRODUCT_PACKAGES += \
-    android.hardware.drm-service.clearkey
+    android.hardware.drm-service.clearkey \
+    wvmkiller
 
 # Face unlock
 TARGET_FACE_UNLOCK_SUPPORTED := true
