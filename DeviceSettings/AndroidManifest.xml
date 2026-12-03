@@ -45,6 +45,7 @@
     <uses-permission android:name="android.permission.READ_PRECISE_PHONE_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- IrisAppsFragment lists the launchable apps and their activities. -->
     <queries>
@@ -66,22 +67,7 @@
         <activity
             android:name=".DeviceSettingsActivity"
             android:label="@string/device_title"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.android.settings.action.EXTRA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.order"
-                android:value="-265" />
-            <meta-data
-                android:name="com.android.settings.icon"
-                android:resource="@drawable/ic_settings_device" />
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.system" />
-            <meta-data android:name="com.android.settings.summary"
-                android:resource="@string/device_summary" />
-        </activity>
+            android:exported="true" />
 
         <activity android:name=".DeviceSettings"
             android:exported="false" />
@@ -101,7 +87,8 @@
 
         <receiver android:name=".Startup"
             android:exported="false">
-            <intent-filter>
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="lineageos.intent.action.INITIALIZE_LINEAGE_HARDWARE" />
             </intent-filter>
         </receiver>
@@ -131,6 +118,44 @@
              config_irisMemcSupported only) -->
         <service
             android:name=".iris.IrisMemcService"
+            android:exported="false" />
+
+        <service
+            android:name=".network.Smart5gService"
+            android:exported="false" />
+
+        <service
+            android:name=".network.DualWifi"
+            android:exported="false" />
+
+        <activity
+            android:name=".network.DualWifiActivity"
+            android:label="@string/dual_wifi_title"
+            android:theme="@style/Theme.DeviceSettings"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="true">
+            <!-- long press on the tile -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".network.DualWifiTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_dual_wifi"
+            android:label="@string/dual_wifi_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".bluetooth.CodecLockService"
             android:exported="false" />
 
         <service
@@ -191,6 +216,22 @@
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
         </service>
+
+        <!-- Smart Sidebar File Dock Service -->
+        <service
+            android:name=".dock.SmartDockService"
+            android:exported="false" />
+
+        <!-- FileProvider for Cross-App Drag-and-Drop and Sharing -->
+        <provider
+            android:name=".dock.DockFileProvider"
+            android:authorities="org.lineageos.device.DeviceSettings.dockprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/dock_file_paths" />
+        </provider>
 
     </application>
 </manifest>

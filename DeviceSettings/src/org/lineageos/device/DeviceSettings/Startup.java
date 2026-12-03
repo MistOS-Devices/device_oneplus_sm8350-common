@@ -53,10 +53,21 @@ public final class Startup extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent == null || !ACTION_INITIALIZE.equals(intent.getAction())) {
+        if (intent == null) {
+            return;
+        }
+        final String action = intent.getAction();
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            // The dock needs an unlocked user; hardware settings were restored by
+            // INITIALIZE_LINEAGE_HARDWARE already.
+            org.lineageos.device.DeviceSettings.dock.SmartDockService.restoreState(context);
+            return;
+        }
+        if (!ACTION_INITIALIZE.equals(action)) {
             return;
         }
 
+        Log.i(TAG, "Startup broadcast received: " + action);
         final PendingResult pendingResult = goAsync();
 
         sExecutor.execute(() -> {
@@ -65,9 +76,17 @@ public final class Startup extends BroadcastReceiver {
                 DeviceSettings.restoreVibStrengthSetting(context);
                 DeviceSettings.restoreVideoEnhance(context);
                 org.lineageos.device.DeviceSettings.iris.IrisMemcService.sync(context);
+                org.lineageos.device.DeviceSettings.network.Smart5gService.sync(context);
+                org.lineageos.device.DeviceSettings.network.DualWifi.apply(context);
+                org.lineageos.device.DeviceSettings.bluetooth.CodecLockService.sync(context);
                 org.lineageos.device.DeviceSettings.network.NetworkBandsFragment.restoreNrModeSettings(context);
                 initMaterialEffectSettings(context);
                 org.lineageos.device.DeviceSettings.audioshare.SeparateAppSoundManager.getInstance(context).updateRouting();
+
+                android.os.UserManager userManager = context.getSystemService(android.os.UserManager.class);
+                if (userManager == null || userManager.isUserUnlocked()) {
+                    org.lineageos.device.DeviceSettings.dock.SmartDockService.restoreState(context);
+                }
             } catch (Exception e) {
                 Log.e(TAG, "Failed to restore hardware settings during startup", e);
             } finally {

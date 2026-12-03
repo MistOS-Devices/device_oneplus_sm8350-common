@@ -18,7 +18,26 @@
 	xmlns:settings="http://schemas.android.com/apk/res/org.lineageos.device.DeviceSettings"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    
+
+    <PreferenceCategory
+        android:key="smart_dock"
+        android:title="@string/dock_title">
+
+        <!-- Smart Sidebar File Dock -->
+        <SwitchPreferenceCompat
+            android:key="dock_sidebar_enable"
+            android:defaultValue="false"
+            android:summary="@string/dock_enable_summary"
+            android:title="@string/dock_enable" />
+
+        <Preference
+            android:key="dock_settings"
+            android:dependency="dock_sidebar_enable"
+            android:fragment="org.lineageos.device.DeviceSettings.dock.SmartDockSettingsFragment"
+            android:summary="@string/dock_summary"
+            android:title="@string/dock_settings_title" />
+
+    </PreferenceCategory>
 
     <PreferenceCategory
         android:key="iris"
@@ -125,7 +144,9 @@
             android:defaultValue="3" />
     </PreferenceCategory>
 
-    <!-- Powertools intentionally omitted here, excluded from this build entirely. -->
+    <!-- Performance profile moved to AxionParts' Kernel Manager (governor-driven,
+         one profile per available CPU governor). Powertools intentionally omitted
+         here: excluded from this build entirely. -->
 
     <!-- Network: Selective Band Lock -->
     <PreferenceCategory
@@ -142,6 +163,53 @@
                 android:targetPackage="org.lineageos.device.DeviceSettings"
                 android:targetClass="org.lineageos.device.DeviceSettings.network.NetworkBandsActivity" />
         </Preference>
+
+        <SwitchPreferenceCompat
+            android:key="smart_5g"
+            android:defaultValue="false"
+            android:title="@string/smart_5g_title"
+            android:summary="@string/smart_5g_summary" />
+
+        <Preference
+            android:key="dual_wifi_entry"
+            android:title="@string/dual_wifi_title"
+            android:summary="@string/dual_wifi_summary">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="org.lineageos.device.DeviceSettings"
+                android:targetClass="org.lineageos.device.DeviceSettings.network.DualWifiActivity" />
+        </Preference>
+
+        <Preference
+            android:key="mobile_data_apps"
+            android:title="@string/mobile_data_apps_title"
+            android:summary="@string/mobile_data_apps_summary"
+            android:fragment="org.lineageos.device.DeviceSettings.network.MobileDataAppsFragment" />
+
+    </PreferenceCategory>
+
+    <!-- Kernel tuning: init writes the chosen values (init.devicesettings.rc) -->
+    <PreferenceCategory
+        android:key="kernel_tuning"
+        android:title="@string/kernel_tuning_title">
+
+        <ListPreference
+            android:key="io_scheduler"
+            android:persistent="false"
+            android:title="@string/io_scheduler_title"
+            android:dialogTitle="@string/io_scheduler_dialog_title"
+            android:entries="@array/io_scheduler_entries"
+            android:entryValues="@array/io_scheduler_values"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:key="tcp_congestion"
+            android:persistent="false"
+            android:title="@string/tcp_congestion_title"
+            android:dialogTitle="@string/tcp_congestion_dialog_title"
+            android:entries="@array/tcp_congestion_entries"
+            android:entryValues="@array/tcp_congestion_values"
+            app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
 
@@ -162,6 +230,12 @@
             android:defaultValue="false"
             android:title="@string/aptx_adaptive_low_latency_title"
             android:summary="@string/aptx_adaptive_low_latency_summary" />
+
+        <SwitchPreferenceCompat
+            android:key="bt_codec_lock"
+            android:defaultValue="false"
+            android:title="@string/bt_codec_lock_title"
+            android:summary="@string/bt_codec_lock_summary" />
 
     </PreferenceCategory>
 

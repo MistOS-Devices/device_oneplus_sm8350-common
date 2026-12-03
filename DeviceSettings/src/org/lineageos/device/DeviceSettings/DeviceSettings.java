@@ -46,8 +46,12 @@ import com.android.settingslib.widget.SettingsBasePreferenceFragment;
 import android.util.ArrayMap;
 import java.util.List;
 import java.util.Map;
+import org.lineageos.device.DeviceSettings.dock.SmartDockService;
 import org.lineageos.internal.util.FileUtils;
+import org.lineageos.device.DeviceSettings.bluetooth.CodecLockService;
 import org.lineageos.device.DeviceSettings.iris.IrisMemcService;
+import org.lineageos.device.DeviceSettings.network.DualWifi;
+import org.lineageos.device.DeviceSettings.network.Smart5gService;
 
 public class DeviceSettings extends SettingsBasePreferenceFragment
         implements Preference.OnPreferenceChangeListener {
@@ -61,6 +65,7 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     private static final String KEY_EDGE_TOUCH = "edge_touch";
     private static final String KEY_USB2_SWITCH = "usb2_fast_charge";
     private static final String KEY_VIBSTRENGTH = "vib_strength";
+    private static final String KEY_DUAL_WIFI_ENTRY = "dual_wifi_entry";
     private static final String KEY_VIDEO_COLOR = "video_color";
     private static final String KEY_VIDEO_SR = "video_sr";
     private static final String KEY_APTX_LOW_LATENCY = "aptx_adaptive_low_latency";
@@ -70,6 +75,9 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     private static final int CODEC_TYPE_APTX_ADAPTIVE = 7;
     private static final long APTX_MODE_HQ = 0x1000;
     private static final long APTX_MODE_LL = 0x2000;
+    private static final String KEY_DOCK_SIDEBAR_ENABLE = SmartDockService.KEY_DOCK_ENABLE;
+    private static final String PROP_IO_SCHEDULER = "persist.sys.parts.storage.scheduler";
+    private static final String PROP_TCP_CONGESTION = "persist.sys.parts.net.tcp_congestion";
 
     private static final long[] TEST_VIB_PATTERN = { 0, 5 };
     private static final String DEFAULT_VIB_LEVEL = "3";
@@ -80,6 +88,7 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     private SwitchPreferenceCompat mGameModeSwitch;
     private SwitchPreferenceCompat mEdgeTouchSwitch;
     private SwitchPreferenceCompat mUSB2FastChargeModeSwitch;
+    private SwitchPreferenceCompat mDockSidebarEnableSwitch;
     private CustomSeekBarPreference mVibratorStrengthPreference;
     private Vibrator mVibrator;
 
@@ -122,6 +131,22 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
             getPreferenceScreen().removePreference(findPreference("calls"));
         }
 
+        // These take effect after the new value is stored, which happens after the listener.
+        Context app = getContext().getApplicationContext();
+        Handler main = new Handler(Looper.getMainLooper());
+        findPreference(Smart5gService.KEY).setOnPreferenceChangeListener((pref, value) -> {
+            main.post(() -> Smart5gService.sync(app));
+            return true;
+        });
+        findPreference(CodecLockService.KEY).setOnPreferenceChangeListener((pref, value) -> {
+            main.post(() -> CodecLockService.sync(app));
+            return true;
+        });
+        Preference dualWifi = findPreference(KEY_DUAL_WIFI_ENTRY);
+        if (!DualWifi.isSupported(app)) {
+            dualWifi.getParent().removePreference(dualWifi);
+        }
+
         Preference.OnPreferenceChangeListener videoListener = (pref, value) -> {
             // The new value is stored after this returns.
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
@@ -162,7 +187,41 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
             mVibratorStrengthPreference.setEnabled(false);
         }
 
-        
+        // Smart Sidebar File Dock enable switch
+        mDockSidebarEnableSwitch = (SwitchPreferenceCompat) findPreference(KEY_DOCK_SIDEBAR_ENABLE);
+        if (mDockSidebarEnableSwitch != null) {
+            mDockSidebarEnableSwitch.setOnPreferenceChangeListener((pref, value) -> {
+                boolean enabled = (Boolean) value;
+                Context context = getContext();
+                if (context != null) {
+                    PreferenceManager.getDefaultSharedPreferences(context).edit()
+                            .putBoolean(KEY_DOCK_SIDEBAR_ENABLE, enabled)
+                            .apply();
+                    Intent intent = new Intent(context, SmartDockService.class);
+                    intent.putExtra("enable", enabled);
+                    if (enabled) {
+                        context.startService(intent);
+                    } else {
+                        context.stopService(intent);
+                    }
+                }
+                return true;
+            });
+        }
+
+        bindPropertyList("io_scheduler", PROP_IO_SCHEDULER, "adios");
+        bindPropertyList("tcp_congestion", PROP_TCP_CONGESTION, "bbr");
+    }
+
+    // init applies these properties to the kernel, at boot and on every change.
+    private void bindPropertyList(String key, String prop, String def) {
+        ListPreference pref = findPreference(key);
+        if (pref == null) return;
+        pref.setValue(SystemProperties.get(prop, def));
+        pref.setOnPreferenceChangeListener((p, value) -> {
+            SystemProperties.set(prop, (String) value);
+            return true;
+        });
     }
 
     private SwitchPreferenceCompat bindSwitchPref(String key, String sysfsPath) {
@@ -193,6 +252,19 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
             getActivity().setTitle(R.string.device_title);
         }
         updateAptxLowLatency();
+        Preference dualWifi = findPreference(KEY_DUAL_WIFI_ENTRY);
+        if (dualWifi != null) {
+            DualWifi.State s = DualWifi.state();
+            if (!DualWifi.isEnabled(getContext())) {
+                dualWifi.setSummary(R.string.dual_wifi_off);
+            } else if (s.onBackup) {
+                dualWifi.setSummary(getString(R.string.dual_wifi_entry_using, s.backup));
+            } else if (s.backup != null) {
+                dualWifi.setSummary(getString(R.string.dual_wifi_entry_on, s.backup));
+            } else {
+                dualWifi.setSummary(R.string.dual_wifi_entry_waiting);
+            }
+        }
     }
 
     @Override
@@ -275,7 +347,7 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
         if (preference == mGameModeSwitch) return applySwitch(editor, KEY_GAME_SWITCH, FILE_GAME, (Boolean) newValue);
         if (preference == mEdgeTouchSwitch) return applySwitch(editor, KEY_EDGE_TOUCH, FILE_EDGE, (Boolean) newValue);
         if (preference == mUSB2FastChargeModeSwitch) return applySwitch(editor, KEY_USB2_SWITCH, FILE_FAST_CHARGE, (Boolean) newValue);
-        
+
         if (preference == mVibratorStrengthPreference) {
             int value = Integer.parseInt(newValue.toString());
             editor.putInt(KEY_VIBSTRENGTH, value).apply();
