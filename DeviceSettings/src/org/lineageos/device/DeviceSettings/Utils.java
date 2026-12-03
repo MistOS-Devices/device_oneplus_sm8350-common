@@ -16,7 +16,12 @@
 
 package org.lineageos.device.DeviceSettings;
 
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.util.Log;
+
+import com.oplus.bluetooth.OplusA2dpSharingManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,6 +36,17 @@ public final class Utils {
     private static final String TAG = "DeviceSettingsUtils";
 
     private Utils() {}
+
+    /**
+     * True when the Bluetooth app implements the Oplus dual-A2DP sharing service.
+     * Stock AOSP/Lineage Bluetooth has no such service, so the Audio sharing page
+     * and its QS tile have nothing to talk to on those builds.
+     */
+    public static boolean isA2dpSharingSupported(Context context) {
+        Intent intent = new Intent(OplusA2dpSharingManager.ACTION_A2DP_SHARING_SERVICE)
+                .setPackage(OplusA2dpSharingManager.BLUETOOTH_PACKAGE_NAME);
+        return !context.getPackageManager().queryIntentServices(intent, 0).isEmpty();
+    }
 
     /**
      * Write a string value to the specified file using fast NIO.

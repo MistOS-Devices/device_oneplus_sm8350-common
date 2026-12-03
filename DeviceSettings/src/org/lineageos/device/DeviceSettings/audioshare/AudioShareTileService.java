@@ -28,6 +28,7 @@ import androidx.preference.PreferenceManager;
 
 import com.oplus.bluetooth.OplusA2dpSharingManager;
 import org.lineageos.device.DeviceSettings.R;
+import org.lineageos.device.DeviceSettings.Utils;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -83,6 +84,9 @@ public class AudioShareTileService extends TileService {
     @Override
     public void onCreate() {
         super.onCreate();
+        if (!Utils.isA2dpSharingSupported(this)) {
+            return;
+        }
         OplusA2dpSharingManager.init(this);
         mSharingManager = OplusA2dpSharingManager.getInstance();
         mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
@@ -108,6 +112,14 @@ public class AudioShareTileService extends TileService {
     @Override
     public void onStartListening() {
         super.onStartListening();
+        if (!Utils.isA2dpSharingSupported(this)) {
+            Tile tile = getQsTile();
+            if (tile != null) {
+                tile.setState(Tile.STATE_UNAVAILABLE);
+                tile.updateTile();
+            }
+            return;
+        }
         if (mBluetoothA2dp == null && mBluetoothAdapter != null) {
             mBluetoothAdapter.getProfileProxy(this, mProfileListener, BluetoothProfile.A2DP);
         }
@@ -133,6 +145,9 @@ public class AudioShareTileService extends TileService {
 
     @Override
     public void onClick() {
+        if (!Utils.isA2dpSharingSupported(this)) {
+            return;
+        }
         long now = SystemClock.elapsedRealtime();
         if (now - mLastClickTime < DEBOUNCE_DELAY_MS) {
             Log.d(TAG, "onClick: debounced, ignoring tap within " + (now - mLastClickTime) + "ms");
@@ -219,6 +234,12 @@ public class AudioShareTileService extends TileService {
     private void updateTile() {
         Tile tile = getQsTile();
         if (tile == null) return;
+
+        if (!Utils.isA2dpSharingSupported(this)) {
+            tile.setState(Tile.STATE_UNAVAILABLE);
+            tile.updateTile();
+            return;
+        }
 
         boolean isSharing = (mSharingManager != null) && mSharingManager.inSharingMode();
         tile.setIcon(Icon.createWithResource(this, R.drawable.ic_audio_share));

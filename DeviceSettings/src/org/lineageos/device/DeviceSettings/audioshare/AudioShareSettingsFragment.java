@@ -267,6 +267,10 @@ public class AudioShareSettingsFragment extends PreferenceFragmentCompat
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        if (!org.lineageos.device.DeviceSettings.Utils.isA2dpSharingSupported(requireContext())) {
+            requireActivity().finish();
+            return;
+        }
         addPreferencesFromResource(R.xml.audio_share_preferences);
 
         Context context = requireContext();

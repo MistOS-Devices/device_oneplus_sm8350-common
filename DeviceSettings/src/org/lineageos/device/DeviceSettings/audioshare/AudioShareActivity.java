@@ -23,6 +23,10 @@ public final class AudioShareActivity extends CollapsingToolbarBaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         org.lineageos.device.DeviceSettings.Utils.applyAppTheme(this);
         super.onCreate(savedInstanceState);
+        if (!org.lineageos.device.DeviceSettings.Utils.isA2dpSharingSupported(this)) {
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_audio_share);
 
         if (getActionBar() != null) {

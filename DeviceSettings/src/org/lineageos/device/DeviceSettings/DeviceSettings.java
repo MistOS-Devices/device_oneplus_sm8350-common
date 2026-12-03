@@ -147,6 +147,13 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
             dualWifi.getParent().removePreference(dualWifi);
         }
 
+        // The Audio sharing page needs the Oplus A2DP sharing service, which only
+        // exists when the Bluetooth app implements it.
+        Preference audioShare = findPreference("audio_share_entry");
+        if (audioShare != null && !Utils.isA2dpSharingSupported(app)) {
+            audioShare.getParent().removePreference(audioShare);
+        }
+
         Preference.OnPreferenceChangeListener videoListener = (pref, value) -> {
             // The new value is stored after this returns.
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());

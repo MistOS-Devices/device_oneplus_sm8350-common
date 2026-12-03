@@ -53,6 +53,8 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Package visibility for the Oplus A2DP sharing service probe -->
+        <package android:name="com.android.bluetooth" />
     </queries>
 
     <application
