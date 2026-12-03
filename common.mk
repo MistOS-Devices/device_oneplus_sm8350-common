@@ -133,7 +133,7 @@ PRODUCT_PACKAGES += \
     DeviceSettings
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/init/init.devicesettings.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.devicesettings.rc
+    $(LOCAL_PATH)/init/init.devicesettings.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.devicesettings.rc
 
 # Display
 PRODUCT_PACKAGES += \

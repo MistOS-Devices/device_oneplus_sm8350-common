@@ -1,5 +1,6 @@
 # Kernel tuning picked in DeviceSettings (OnePlus Settings > Kernel tuning).
-# Shipped on system_ext so init itself reads the persist.sys.* values; vendor_init can't.
+# Installed on /vendor/etc/init so the writes run as vendor_init; the device
+# sepolicy allows it to read persist.sys.* and write the scheduler nodes.
 
 # Applied once boot completes, after the ADIOS default in init.qti.kernel.rc, and on every change.
 on property:sys.boot_completed=1 && property:persist.sys.parts.storage.scheduler=*

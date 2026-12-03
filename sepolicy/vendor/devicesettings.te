@@ -1,0 +1,12 @@
+# DeviceSettings kernel tuning
+#
+# init.devicesettings.rc is installed on /vendor/etc/init so its commands run
+# in vendor_init. It applies the block I/O scheduler and TCP congestion choices
+# stored in persist.sys.parts.* on boot and whenever they change.
+#
+# vendor_init already has proc_net write access; sysfs needs an explicit allow
+# because the scheduler nodes carry the generic sysfs label.
+get_prop(vendor_init, system_prop)
+
+allow vendor_init sysfs:dir r_dir_perms;
+allow vendor_init sysfs:file { open write };
