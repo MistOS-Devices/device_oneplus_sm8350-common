@@ -45,7 +45,6 @@
     <!-- Kernel tuning: the schedulers and TCP algorithms our kernel builds in -->
     <string-array name="io_scheduler_entries" translatable="false">
         <item>ADIOS (default)</item>
-        <item>SSG</item>
         <item>MQ-Deadline</item>
         <item>BFQ</item>
         <item>Kyber</item>
@@ -53,7 +52,6 @@
     </string-array>
     <string-array name="io_scheduler_values" translatable="false">
         <item>adios</item>
-        <item>ssg</item>
         <item>mq-deadline</item>
         <item>bfq</item>
         <item>kyber</item>
@@ -65,7 +63,6 @@
         <item>Westwood</item>
         <item>H-TCP</item>
         <item>Vegas</item>
-        <item>BIC</item>
         <item>Reno</item>
     </string-array>
     <string-array name="tcp_congestion_values" translatable="false">
@@ -74,7 +71,6 @@
         <item>westwood</item>
         <item>htcp</item>
         <item>vegas</item>
-        <item>bic</item>
         <item>reno</item>
     </string-array>
 </resources>
